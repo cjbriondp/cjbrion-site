@@ -116,8 +116,7 @@ async function load(){
   renderHome(motion,stills);
 }
 
-// home: all motion thumbnails 3-wide, then the featured (most contrast + color) stills
-var FEATURED=['CJB04518','8.54','CJB00550','10.56.58','BOS_HOKA','CJB01293','hoka_08','L1021576','GYM06824'];
+// home: all motion thumbnails 3-wide, then every still at its natural aspect ratio (masonry columns)
 function renderHome(motion,stills){
   var hr=document.getElementById('homeReels'); if(!hr)return; hr.innerHTML='';
   (motion.projects||[]).forEach(function(pr){
@@ -131,14 +130,17 @@ function renderHome(motion,stills){
     hr.appendChild(a);
   });
   var hs=document.getElementById('homeStills'); if(!hs)return; hs.innerHTML='';
-  var imgs=stills.images||[];
-  FEATURED.forEach(function(key){
-    var src=null;
-    for(var i=0;i<imgs.length;i++){if(imgs[i].indexOf(key)>=0){src=imgs[i];break;}}
-    if(!src)return;
+  (stills.images||[]).forEach(function(src){
     var a=document.createElement('a'); a.className='gph';
-    var bg=document.createElement('div'); bg.className='tilebg'; setBg(bg,src,800);
-    a.appendChild(bg);
+    var im=document.createElement('img'); im.loading='lazy'; im.decoding='async'; im.alt='';
+    var o8=optSrc(src,800);
+    if(o8!==src){
+      im.src=o8;
+      im.srcset=o8+' 800w, '+optSrc(src,1600)+' 1600w';
+      im.sizes='(max-width:1024px) 46vw, 20vw';
+      im.onerror=function(){this.onerror=null;this.removeAttribute('srcset');this.removeAttribute('sizes');this.src=src;};
+    } else im.src=src;
+    a.appendChild(im);
     a.addEventListener('click',function(){openLightbox(src); track('still_opened',{src:src,via:'home'});});
     hs.appendChild(a);
   });
