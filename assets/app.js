@@ -1,15 +1,13 @@
 (function(){
 function track(name,props){try{if(window.posthog)posthog.capture(name,props||{});}catch(e){}}
-// ---- image optimization: serve sized WebP derivatives from /images/opt, fall back to originals ----
+// ---- image optimization: Cloudflare image transformations serve right-sized AVIF/WebP;
+// ---- every use has an onload/onerror fallback to the original file, so if transformations
+// ---- are ever unavailable the site simply behaves as before.
 function optSrc(src,w){
   if(!src)return src;
   var p=String(src).replace(/^\//,'');
   if(p.indexOf('images/')!==0)return src;
-  p=p.slice(7);
-  var dot=p.lastIndexOf('.');
-  if(dot>0)p=p.slice(0,dot);
-  p=p.split('/').join('--').split(' ').join('-');
-  return '/images/opt/'+p+'-'+w+'.webp';
+  return '/cdn-cgi/image/width='+w+',quality=82,format=auto,fit=scale-down,metadata=none/'+encodeURI(p);
 }
 function setBg(el,src,w){
   var o=optSrc(src,w);
